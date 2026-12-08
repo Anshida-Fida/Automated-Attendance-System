@@ -1,0 +1,319 @@
+{
+  "name": "Automated attendance system",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Student Attendance Form",
+        "formDescription": "Enter student details to record daily attendance",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Student Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Student ID",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Attendance Status",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Present"
+                  },
+                  {
+                    "option": "Absent"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.7,
+      "position": [
+        -416,
+        16
+      ],
+      "id": "6561f31a-f13f-4c11-ae32-efeef79d7fc9",
+      "name": "On form submission",
+      "webhookId": "d67ffd24-a4c0-46f0-9af0-c15b0681f14d"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "13RAIei3AgbZTcOmKOLOjwCq61PD71ORX5YbHwJa-2VE",
+          "mode": "list",
+          "cachedResultName": "Student attendance records",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13RAIei3AgbZTcOmKOLOjwCq61PD71ORX5YbHwJa-2VE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13RAIei3AgbZTcOmKOLOjwCq61PD71ORX5YbHwJa-2VE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Student Name": "={{ $json['Student Name'] }}",
+            "Student ID": "={{ $json['Student ID'] }}",
+            "Attendance Status": "={{ $json['Attendance Status'] }}",
+            "Date": "={{ $json.submittedAt }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Student Name",
+              "displayName": "Student Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Student ID",
+              "displayName": "Student ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Attendance Status",
+              "displayName": "Attendance Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -144,
+        16
+      ],
+      "id": "8e5726e0-68de-4daf-9a44-00c01e39ad9c",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "XvZ2q0u7eQSZiwhA",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "13RAIei3AgbZTcOmKOLOjwCq61PD71ORX5YbHwJa-2VE",
+          "mode": "list",
+          "cachedResultName": "Student attendance records",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13RAIei3AgbZTcOmKOLOjwCq61PD71ORX5YbHwJa-2VE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13RAIei3AgbZTcOmKOLOjwCq61PD71ORX5YbHwJa-2VE/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        48,
+        16
+      ],
+      "id": "b4a34aae-62ce-4f43-8a9c-94604a881329",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "XvZ2q0u7eQSZiwhA",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst rows = $input.all();\n\nlet present = 0;\nlet absent = 0;\n\nfor (const item of rows) {\n  const status = item.json[\"Attendance Status\"];\n\n  if (String(status).toLowerCase() === \"present\") {\n    present++;\n  } else if (String(status).toLowerCase() === \"absent\") {\n    absent++;\n  }\n}\n\nreturn [{\n  json: {\n    totalStudents: rows.length,\n    presentStudents: present,\n    absentStudents: absent\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        16
+      ],
+      "id": "361891f2-3f2b-4926-8f81-ab05f910a0c2",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "13RAIei3AgbZTcOmKOLOjwCq61PD71ORX5YbHwJa-2VE",
+          "mode": "list",
+          "cachedResultName": "Student attendance records",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13RAIei3AgbZTcOmKOLOjwCq61PD71ORX5YbHwJa-2VE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1175558801,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13RAIei3AgbZTcOmKOLOjwCq61PD71ORX5YbHwJa-2VE/edit#gid=1175558801"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Total Students": "={{ $json.totalStudents }}",
+            "Present Students": "={{ $json.presentStudents }}",
+            "Absent Students": "={{ $json.absentStudents }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Total Students",
+              "displayName": "Total Students",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Present Students",
+              "displayName": "Present Students",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Absent Students",
+              "displayName": "Absent Students",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        496,
+        16
+      ],
+      "id": "8ef8c394-cbae-4dc7-9be0-68ed255b2385",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "XvZ2q0u7eQSZiwhA",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4e8099fb-2448-4c5e-84a0-456575dc0d6a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4413e72f658b5e8918581b1ad7fea68e78c665c17770edf014a1938008e30fb0"
+  },
+  "nodeGroups": [],
+  "id": "UpivDDMx4oH6GpU2",
+  "tags": []
+}
